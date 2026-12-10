@@ -41,7 +41,7 @@ ynh_script_progression "Building $app... (this can take a few minutes)"
 
 mkdir -p "/tmp/gobuild-$app"
 chown "$app:$app" "/tmp/gobuild-$app"
-ynh_exec_as_app env HOME="/tmp/gobuild-$app" CGO_ENABLED=0 go build -C "$install_dir" -trimpath -o "$install_dir/anonymousoverflow"
+ynh_exec_as_app env HOME="/tmp/gobuild-$app" CGO_ENABLED=0 go build -C "$install_dir" -trimpath -o "$install_dir/anonymousoverflow" 2>&1
 
 #=================================================
 # APP CONFIGURATION

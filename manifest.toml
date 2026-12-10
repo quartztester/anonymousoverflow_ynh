@@ -13,7 +13,6 @@ maintainers = ["quartztester"]
 
 [upstream]
 license = "MPL-2.0"
-website = "https://github.com/httpjamesm/AnonymousOverflow"
 code = "https://github.com/httpjamesm/AnonymousOverflow"
 
 [integration]

@@ -1,0 +1,77 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# ENSURE DOWNWARD COMPATIBILITY
+#=================================================
+ynh_script_progression "Ensuring downward compatibility..."
+
+ynh_app_setting_set_default --key=jwt_signing_secret --value="$(ynh_string_random --length=64)"
+ynh_app_setting_set --key=app_url --value="https://$domain"
+
+jwt_signing_secret=$(ynh_app_setting_get --key=jwt_signing_secret)
+app_url=$(ynh_app_setting_get --key=app_url)
+
+#=================================================
+# DOWNLOAD, CHECK AND UNPACK SOURCE
+#=================================================
+ynh_script_progression "Upgrading source files..."
+
+ynh_setup_source --dest_dir="$install_dir" --full_replace --keep=".env"
+chown -R "$app:www-data" "$install_dir"
+
+#=================================================
+# BUILD
+#=================================================
+ynh_script_progression "Building $app... (this can take a few minutes)"
+
+mkdir -p "/tmp/gobuild-$app"
+chown "$app:$app" "/tmp/gobuild-$app"
+ynh_exec_as_app env HOME="/tmp/gobuild-$app" CGO_ENABLED=0 go build -C "$install_dir" -trimpath -o "$install_dir/anonymousoverflow"
+
+#=================================================
+# APP CONFIGURATION
+#=================================================
+ynh_script_progression "Updating $app's configuration files..."
+
+ynh_config_add --template=".env" --destination="$install_dir/.env"
+chmod 600 "$install_dir/.env"
+chown "$app:$app" "$install_dir/.env"
+
+#=================================================
+# REAPPLY SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Upgrading system configurations related to $app..."
+
+ynh_config_add_systemd
+yunohost service add "$app" --description="Privacy-friendly StackOverflow frontend" --log="/var/log/$app/$app.log"
+
+ynh_config_add_nginx
+
+ynh_config_add_logrotate
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start" --wait_until="Running in production mode" --log_path="/var/log/$app/$app.log"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Upgrade of $app completed"

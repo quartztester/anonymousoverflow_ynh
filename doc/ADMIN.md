@@ -14,4 +14,8 @@ Upstream has its own per-client-IP rate limiter, based on the `X-Forwarded-For` 
 
 ## 500 errors on question pages
 
-StackOverflow actively blocks scraping from some IPs (datacenter ranges in particular). When that happens, question pages return a 500 while the home page keeps working; this is an upstream behavior this package cannot fix.
+StackOverflow actively blocks scraping from some IPs (datacenter ranges in particular). When that happens, question pages fail (an "Error: Received a non-OK status code 403" banner or a 500) while the home page keeps working; this is an upstream behavior this package cannot fix.
+
+## Footer says an older version
+
+Upstream hardcodes the version string in `config/version.go` and has shipped releases without bumping it (v1.14.1 still displays "Version 1.13.0"). The packaged source is what the manifest pins; the footer text is cosmetic.

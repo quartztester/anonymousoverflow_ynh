@@ -8,8 +8,6 @@ User=__APP__
 Group=__APP__
 WorkingDirectory=__INSTALL_DIR__
 ExecStart=__INSTALL_DIR__/anonymousoverflow
-StandardOutput=append:/var/log/__APP__/__APP__.log
-StandardError=inherit
 
 NoNewPrivileges=yes
 PrivateTmp=yes

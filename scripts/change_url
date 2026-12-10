@@ -43,7 +43,7 @@ chown "$app:$app" "$install_dir/.env"
 #=================================================
 ynh_script_progression "Starting $app's systemd service..."
 
-ynh_systemctl --service="$app" --action="start" --wait_until="Running in production mode" --log_path="/var/log/$app/$app.log"
+ynh_systemctl --service="$app" --action="start" --wait_until="Running in production mode" --log_path=systemd
 
 #=================================================
 # END OF SCRIPT

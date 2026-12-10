@@ -27,12 +27,7 @@ ynh_restore "/etc/systemd/system/$app.service"
 systemctl daemon-reload --quiet
 systemctl enable "$app.service" --quiet
 
-yunohost service add "$app" --description="Privacy-friendly StackOverflow frontend" --log="/var/log/$app/$app.log"
-
-ynh_restore "/etc/logrotate.d/$app"
-
-ynh_restore "/var/log/$app/"
-chown -R "$app:www-data" "/var/log/$app"
+yunohost service add "$app" --description="Privacy-friendly StackOverflow frontend"
 
 #=================================================
 # RELOAD NGINX AND APP SERVICE
